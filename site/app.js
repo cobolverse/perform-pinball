@@ -175,7 +175,7 @@ function fit() {
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - before) / 1000);
+  const dt = Math.min(0.1, (now - before) / 1000);           // below 10 frames a second, the game slows down instead of skipping
   quality = pace(now - before, !paused && table.ball.live);
   before = now;
   if (!paused) {

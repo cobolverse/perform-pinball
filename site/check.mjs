@@ -22,13 +22,14 @@ const server = createServer(async (req, res) => {
 const url = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch({ ...options, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
-let failed = 0;
+let failed = 0, at = "";
 
 async function visit(name, viewport, steps) {
   const context = await browser.newContext({ viewport, permissions: ["clipboard-read", "clipboard-write"], hasTouch: viewport.width < 700 }), page = await context.newPage(), problems = [];
   page.on("pageerror", (e) => problems.push(`script error: ${e.message}`));
   page.on("console", (m) => m.type() === "error" && problems.push(`console: ${m.text()}`));
   page.on("response", (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
+  at = "";
   try {
     await page.goto(url);
     await page.waitForFunction(() => window.pinball?.rules, null, { timeout: 60000 });
@@ -40,7 +41,7 @@ async function visit(name, viewport, steps) {
     console.log(`ok ${name}`);
   } catch (e) {
     failed++;
-    console.log(`not ok ${name}: ${e.message.split("\n").slice(0, 4).join(" ")}`);
+    console.log(`not ok ${name}${at ? ` (at ${at})` : ""}: ${e.message.split("\n").slice(0, 4).join(" ")}`);
     for (const p of problems) console.log(`  ${p}`);
   }
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` });
@@ -74,12 +75,19 @@ await visit("desktop", { width: 1400, height: 900 }, async (page) => {
   await page.click("#start");
   assert.equal(await page.evaluate(() => pinball.machine.BALL_NO), 1);
   // A full plunge goes up the shooter lane and comes out into the playfield.
-  await page.keyboard.down("Space"); await page.waitForTimeout(900); await page.keyboard.up("Space");
-  await page.waitForFunction(() => pinball.table.ball.x < 18.2, null, { timeout: 20000 });
+  // Hold until the plunger is most of the way back: on a slow GPU the machine's clock runs slow too.
+  at = "plunge";
+  await page.keyboard.down("Space");
+  await page.waitForFunction(() => pinball.table.plunger.pull > 1.1, null, { timeout: 30000 });
+  await page.keyboard.up("Space");
+  at = "out of the shooter lane";
+  await page.waitForFunction(() => pinball.table.ball.x < 18.2, null, { timeout: 30000 });
+  at = "flippers";
   // The flippers answer the keys.
   await page.keyboard.down("KeyZ");
   await page.waitForFunction(() => pinball.table.flippers[0].angle > 0.3, null, { timeout: 15000 });
   await page.keyboard.up("KeyZ");
+  at = "GO TO lane";
   // Up the GO TO lane: the ball flies to POP-TOP and TABLE PERFORMs it.
   await page.evaluate(() => Object.assign(pinball.table.ball, { x: 1.3, y: 17, vx: 0, vy: 120, live: true, flight: null }));
   await page.waitForFunction(() => pinball.table.ball.flight, null, { timeout: 10000 });
