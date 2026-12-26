@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PERFORM Pinball: a pinball table that is a COBOL program</title>
+<meta name="description" content="Every bumper is a paragraph and every hit PERFORMs it. Edit the COBOL while you play and the table changes. Drawn on your GPU by COBOL.">
+<meta property="og:title" content="PERFORM Pinball">
+<meta property="og:description" content="A pinball table that is a COBOL program. Every hit PERFORMs a paragraph. Edit it while you play.">
+<meta name="theme-color" content="#05070d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%2306101f'/><circle cx='16' cy='16' r='10' fill='%2321c4d6'/><circle cx='16' cy='16' r='6.5' fill='%23f2ead8'/><circle cx='13.5' cy='13' r='2' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section id="cabinet" aria-label="The pinball table">
+    <div id="box">
+      <canvas id="table" role="img" aria-label="The pinball table, drawn by COBOL"></canvas>
+      <div id="poster">
+        <h1>PERFORM Pinball</h1>
+        <p>The table is a COBOL program. Every bumper is a paragraph, and every hit PERFORMs it. Change a paragraph while you play, and the next hit runs your version.</p>
+        <button id="start" type="button">Start a game</button>
+        <p class="keys"><kbd>Z</kbd> and <kbd>/</kbd> flip, or the arrow keys, or the shift keys. Hold <kbd>Space</kbd> to pull the plunger and let go to shoot. <kbd>N</kbd> nudges the table, but not too often.</p>
+      </div>
+      <p id="sorry" hidden></p>
+      <div id="touch" aria-hidden="true">
+        <button id="touch-left" type="button" tabindex="-1">Flip</button>
+        <button id="touch-pull" type="button" tabindex="-1">Pull</button>
+        <button id="touch-right" type="button" tabindex="-1">Flip</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="code" aria-label="The COBOL">
+    <header>
+      <div id="tabs" role="tablist" aria-label="Programs"></div>
+      <div id="deck">
+        <button id="new-game" type="button">New game</button>
+        <button id="pause" type="button" aria-pressed="false" aria-keyshortcuts="P">Pause</button>
+        <button id="mute" type="button" aria-pressed="false" aria-keyshortcuts="M">Mute</button>
+      </div>
+    </header>
+    <p id="what"></p>
+    <div id="dials"></div>
+    <div id="src"></div>
+    <p id="said" role="status"></p>
+    <div id="tools">
+      <button id="undo" type="button" disabled>Undo my changes here</button>
+      <button id="share" type="button">Copy a link to my table</button>
+      <label><input type="checkbox" id="follow" checked> Show each paragraph as the ball hits it</label>
+    </div>
+    <footer>An original table by cobolverse. Drawn by <a href="https://cobolverse.github.io/cobgl/">cobgl</a>, which compiles COBOL for your GPU. <a href="https://github.com/cobolverse/perform-pinball">Source</a>.</footer>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

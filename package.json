@@ -1,0 +1,7 @@
+{
+  "name": "perform-pinball",
+  "private": true,
+  "type": "module",
+  "description": "A pinball table that is a COBOL program",
+  "scripts": { "test": "node --test test/physics.test.mjs && node test/compare.mjs" }
+}
